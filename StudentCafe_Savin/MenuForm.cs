@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.SqlClient;
 using System.Windows.Forms;
 
@@ -6,7 +6,7 @@ namespace StudentCafe_Savin
 {
     public partial class MenuForm : Form
     {
-        string connectionString = @"Data Source=DESKTOP-U8E8QVF\SQLEXPRESS;Initial Catalog=StudentCafe_Savin;Integrated Security=True";
+        string connectionString = Properties.Settings.Default.StudentCafe_SavinConnectionString;
 
         public MenuForm()
         {
@@ -15,9 +15,13 @@ namespace StudentCafe_Savin
 
         private void MenuForm_Load(object sender, EventArgs e)
         {
+            // Загрузка данных в форму
             this.menu_ItemsTableAdapter.Fill(this.studentCafe_SavinDataSet.Menu_Items);
         }
 
+        // ==========================================
+        // КНОПКА "НАПИТКИ < 150 РУБ."
+        // ==========================================
         private void buttonCheapDrinks2_Click(object sender, EventArgs e)
         {
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -25,6 +29,7 @@ namespace StudentCafe_Savin
                 try
                 {
                     conn.Open();
+                    // SQL-запрос: категория 1 (Напитки) и цена < 150
                     string query = @"
                         SELECT ItemName, Price 
                         FROM Menu_Items 
@@ -36,6 +41,7 @@ namespace StudentCafe_Savin
                     string result = "Позиции меню (Напитки < 150 руб.):\n\n";
                     while (reader.Read())
                     {
+                        // Форматируем цену до 2 знаков
                         result += $"{reader["ItemName"]} — {Convert.ToDecimal(reader["Price"]):F2} руб.\n";
                     }
 
